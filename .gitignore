@@ -1,0 +1,11 @@
+node_modules/
+dist/
+cache/
+out/
+.env
+.env.*
+*.pem
+*.key
+.vercel
+g2-app/node_modules/
+g2-app/dist/

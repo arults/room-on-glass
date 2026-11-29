@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no" />
+    <title>Room on Glass</title>
+    <style>
+      html, body {
+        margin: 0;
+        min-height: 100%;
+        background: #141414;
+        color: #E8E8E8;
+        font: 16px/1.5 -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+        touch-action: manipulation;
+        -webkit-text-size-adjust: 100%;
+        overscroll-behavior: none;
+      }
+      main {
+        max-width: 36rem;
+        margin: 0 auto;
+        padding: 28px 20px 64px;
+        box-sizing: border-box;
+      }
+      h1 { font-size: 1.7rem; line-height: 1.2; margin: 0 0 0.6rem; }
+      .lede { font-size: 1.05rem; margin: 0 0 1.25rem; color: #F2F2F2; }
+      .note { color: #BDBDBD; margin: 0 0 1rem; }
+      label { display: block; font-weight: 600; margin-bottom: 0.35rem; }
+      input[type="text"] {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 12px 10px;
+        border: 1px solid #555;
+        border-radius: 8px;
+        background: #1C1C1C;
+        color: #F5F5F5;
+        font: inherit;
+      }
+      button {
+        margin-top: 10px;
+        padding: 10px 16px;
+        border: 0;
+        border-radius: 8px;
+        background: #3D6B3D;
+        color: #F5F5F5;
+        font: inherit;
+        font-weight: 600;
+      }
+      #watch-status { margin-top: 12px; color: #C8C8C8; }
+      pre {
+        white-space: pre-wrap;
+        background: #081208;
+        color: #7CFF7C;
+        border-radius: 8px;
+        padding: 14px;
+        min-height: 8rem;
+        font: 13px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+      }
+      .honesty { margin-top: 1.5rem; font-size: 0.95rem; color: #BDBDBD; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Room on Glass</h1>
+      <p class="lede">See how much room an open trade still has, in one glance, from the public record. This app does not place a trade, and it is not advice.</p>
+      <p class="note">On Even G2 glasses, only the tightest open trade is shown. If the public record cannot be read, the glasses say so. Nothing is guessed.</p>
+      <form id="watch-form">
+        <label for="watch-address">Public wallet address to watch</label>
+        <input id="watch-address" name="address" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="0x…" />
+        <button type="submit">Show the public number</button>
+      </form>
+      <p id="watch-status"></p>
+      <pre id="watch-preview">The glasses will show these same words.</pre>
+      <p class="honesty">Live today: this page, the glasses app in the official Even Hub simulator, and a read of the public Hyperliquid record. Not live: placing or cancelling a trade, holding money, or any private account login.</p>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

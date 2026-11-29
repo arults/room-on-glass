@@ -1,0 +1,19 @@
+{
+  "package_id": "com.arults.roomonglass",
+  "edition": "202601",
+  "name": "Room on Glass",
+  "version": "0.1.0",
+  "min_sdk_version": "0.0.14",
+  "entrypoint": "index.html",
+  "permissions": [
+    {
+      "name": "network",
+      "desc": "Read the public trade record so the glasses can show how much room is left. No key is used, and no trade is placed.",
+      "whitelist": [
+        "https://api.hyperliquid.xyz",
+        "https://roomonglass.vercel.app"
+      ]
+    }
+  ],
+  "supported_languages": ["en"]
+}

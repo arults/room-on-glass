@@ -1,0 +1,8 @@
+{
+  "name": "room-on-glass",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test lib/room.test.mjs"
+  }
+}

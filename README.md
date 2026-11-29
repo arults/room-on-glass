@@ -6,9 +6,9 @@ This is a read-only Even G2 app for the official Heads Up: Even Realities hackat
 
 ## What is live
 
-- The public web page (when deployed) and this source.
-- The glasses app, which runs in the official Even Hub simulator. No glasses are required.
-- A read of the official public Hyperliquid info API.
+- The public website: paste a public address and the glasses view updates from the official public record. https://roomonglass.vercel.app/
+- The glasses app, which runs in the official Even Hub simulator. No glasses are required. The glance is a large remaining-room number, the coin, and a close-out price. Legal sentences stay off the glass.
+- A read of the official public Hyperliquid info API. The website may offer a public example address to paste. That address is not the default result; the glasses stay empty until a lookup runs.
 
 ## What is not live
 
@@ -22,8 +22,8 @@ This is a read-only Even G2 app for the official Heads Up: Even Realities hackat
 1. You paste a public wallet address on the phone companion page (or the public website).
 2. The app asks the official public Hyperliquid record for that address’s open trades and the current public prices.
 3. It measures remaining room as a share of the current public price, using the public close-out price.
-4. It shows only the tightest open trade, in plain words.
-5. If a needed public number is missing, or the record cannot be read, it says that nothing was guessed.
+4. It shows only the tightest open trade, as a large remaining-room number (and a bar on the website).
+5. If a needed public number is missing, or the record cannot be read, the glasses show a dash and do not invent a number.
 
 ## Run the glasses app in the official simulator
 
@@ -50,7 +50,7 @@ No Even G2 glasses are required. Official docs: https://hub.evenrealities.com/do
 node --test lib/room.test.mjs
 ```
 
-These tests check the room math, the “show the tightest trade” rule, and that a failed public lookup does not invent a number.
+These tests check the room math, the “show the tightest trade” rule, the short glasses glance, and that a failed public lookup does not invent a number.
 
 ## Honesty about existing work
 

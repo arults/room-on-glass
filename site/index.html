@@ -1,114 +1,57 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="UTF-8" />
+    <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Room on Glass</title>
-    <style>
-      :root { color-scheme: dark; }
-      * { box-sizing: border-box; }
-      body {
-        margin: 0;
-        font: 18px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-        background: #0E130E;
-        color: #F3F6F3;
-      }
-      main { max-width: 40rem; margin: 0 auto; padding: 3rem 1.25rem 5rem; }
-      h1 { font-size: 2.2rem; line-height: 1.15; margin: 0 0 0.75rem; }
-      .lede { font-size: 1.15rem; margin: 0 0 1.5rem; }
-      .card {
-        background: #162016;
-        border: 1px solid #2A3A2A;
-        border-radius: 16px;
-        padding: 1.25rem;
-        margin: 1.25rem 0;
-      }
-      label { display: block; font-weight: 650; margin-bottom: 0.4rem; }
-      input {
-        width: 100%;
-        padding: 0.8rem 0.75rem;
-        border-radius: 10px;
-        border: 1px solid #3D5A3D;
-        background: #0B0F0B;
-        color: inherit;
-        font: inherit;
-      }
-      button {
-        margin-top: 0.75rem;
-        background: #3F8F4A;
-        color: #061006;
-        border: 0;
-        border-radius: 10px;
-        padding: 0.7rem 1rem;
-        font: inherit;
-        font-weight: 700;
-        cursor: pointer;
-      }
-      #status { margin: 0.75rem 0 0; color: #C9D6C9; }
-      #preview {
-        white-space: pre-wrap;
-        background: #050805;
-        color: #7CFF7C;
-        border-radius: 12px;
-        padding: 1rem;
-        min-height: 9rem;
-        font: 15px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace;
-      }
-      ul { padding-left: 1.15rem; }
-      .mute { color: #A7B6A7; }
-      a { color: #9BE39B; }
-    </style>
+    <meta name="description" content="See how much room is left on an open public trade, at a glance." />
+    <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
     <main>
-      <h1>Room on Glass</h1>
-      <p class="lede">See how much room an open trade still has, in one glance. The number comes from the public record. This is not a trade, and it is not advice.</p>
-      <div class="card">
-        <form id="form">
-          <label for="address">Public wallet address</label>
-          <input id="address" name="address" type="text" autocomplete="off" spellcheck="false" placeholder="0x…" />
-          <button type="submit">Show the public number</button>
-        </form>
-        <p id="status">Paste a public address to read the public record.</p>
-      </div>
-      <pre id="preview">The glasses app shows these same words, on a small green display.</pre>
-<figure style="margin:1.25rem 0;">
-  <img src="/glasses-live.png" alt="Room on Glass in the official Even Hub simulator, showing an open BTC trade with about 1.6% room left." width="576" height="288" style="width:100%;height:auto;image-rendering:pixelated;background:#050805;border-radius:12px;" />
-  <figcaption class="mute">A readable preview of the official Even Hub simulator. The raw glasses framebuffer is green-on-green; this preview makes the text easier to read. Captured 29 November 2026, Asia/Hong_Kong, from a public record. Numbers change.</figcaption>
-</figure>
-      <h2>What it does</h2>
-      <p>If a public address has more than one open trade, Room on Glass shows only the tightest one: the trade with the least room left before it would be closed out. If there is no open trade, or the public record cannot be read, it says so. It does not invent a number.</p>
-      <h2>What is live today</h2>
-      <ul>
-        <li>This page, which reads the official public Hyperliquid record.</li>
-        <li>The Even G2 app, which you can run in the official Even Hub simulator. No glasses are required.</li>
-      </ul>
-      <p class="mute">Not live: placing or cancelling a trade, holding money, notifications when you look away, or any private account login.</p>
-      <h2>Watch a short walkthrough</h2>
-<p>This 30-second clip is made from official Even Hub simulator screenshots. No glasses were used.</p>
-<video controls playsinline preload="metadata" style="width:100%;border-radius:12px;background:#050805;">
-  <source src="/demo.mp4" type="video/mp4" />
-</video>
-<h2>Heads Up hackathon</h2>
-      <p>Built for the official Even Realities Heads Up hackathon, Crypto &amp; DeFi track, with a read-only Hyperliquid integration. Build window: 23–29 November 2026. Source and simulator setup: <a href="https://github.com/arults/room-on-glass">github.com/arults/room-on-glass</a>.</p>
+      <header>
+        <h1>Room on Glass</h1>
+        <p class="tag">How much room is left.</p>
+      </header>
+
+      <form id="lookup">
+        <label class="sr-only" for="address">Public address</label>
+        <div class="row">
+          <input
+            id="address"
+            name="address"
+            type="text"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+            placeholder="Paste a public address"
+            inputmode="text"
+          />
+          <button type="submit">Look up</button>
+        </div>
+        <p class="example-row">
+          <button type="button" id="example">Try a public example</button>
+        </p>
+      </form>
+
+      <section class="stage" aria-live="polite">
+        <div class="device" id="device">
+          <div class="glasses" id="glasses" data-state="idle">
+            <div class="lens">
+              <div class="coin" id="coin"></div>
+              <div class="hero" id="hero">—</div>
+              <div class="bar" id="bar" hidden>
+                <span class="fill" id="fill"></span>
+              </div>
+              <div class="close" id="close"></div>
+              <div class="hint" id="hint"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <p class="honest">Public record. Not a trade, not advice. Numbers change.</p>
     </main>
-    <script type="module">
-      import { lookupRoom, glassesText } from './room.mjs'
-      const form = document.getElementById('form')
-      const input = document.getElementById('address')
-      const status = document.getElementById('status')
-      const preview = document.getElementById('preview')
-      form.addEventListener('submit', async (event) => {
-        event.preventDefault()
-        status.textContent = 'Checking the public record…'
-        const result = await lookupRoom(input.value)
-        preview.textContent = glassesText(result)
-        if (result.status === 'ok') status.textContent = 'The public record was read. Nothing was guessed.'
-        else if (result.status === 'empty') status.textContent = 'That address is valid, and the public record shows no open trade.'
-        else if (result.status === 'invalid-address') status.textContent = 'That does not look like a public wallet address.'
-        else if (result.status === 'no-address') status.textContent = 'Paste a public wallet address first.'
-        else status.textContent = 'The public number is not available right now. Nothing was guessed.'
-      })
-    </script>
+    <script type="module" src="./app.mjs"></script>
   </body>
 </html>

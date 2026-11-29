@@ -187,35 +187,71 @@ export async function lookupRoom(addressInput, fetcher = fetchInfo) {
   }
 }
 
-export function glassesText(result) {
-  if (result.status === 'ok') {
-    const roomWords = formatPercent(result.position.room)
-    const closeAt = formatPrice(result.position.liquidationPx)
-    const direction = result.position.side === 'up' ? 'if the price falls' : 'if the price rises'
-    const closeLine = closeAt ? `Would close near $${closeAt}` : 'Close-out price is in the public record'
-    const extra = result.positionCount > 1 ? `Tightest of ${result.positionCount} open trades.\n` : ''
-    return [
-      'Room on Glass',
-      '',
-      `${result.position.coin} · ${roomWords} room left`,
-      closeLine,
-      direction + '.',
-      extra + 'Public record only.',
-      'Not a trade. Not advice.',
-      '',
-      'Tap refresh · double-tap leave',
-    ].filter((line, i, arr) => !(line === '' && arr[i-1] === '')).join('\n')
+/**
+ * Compact percent for the glasses glance. No "about", no "room left".
+ * Returns null when there is no real number to show.
+ */
+export function glancePercent(fraction) {
+  if (fraction == null || !Number.isFinite(fraction)) return null
+  const pct = fraction * 100
+  if (pct <= 0) return '0%'
+  if (pct < 0.1) return '<0.1%'
+  if (pct < 10) {
+    const rounded = Math.round(pct * 10) / 10
+    return Number.isInteger(rounded) ? `${rounded}%` : `${rounded.toFixed(1)}%`
   }
-  const explained = explain(result)
-  return [
-    'Room on Glass',
-    '',
-    explained.headline,
-    explained.detail,
-    '',
-    'Public record only.',
-    'Not a trade. Not advice.',
-    '',
-    'Tap refresh · double-tap leave',
-  ].join('\n')
+  return `${Math.round(pct)}%`
+}
+
+/**
+ * Structured glance used by the website preview and the glasses text.
+ * Fail-closed: if there is no measurable open trade, hero is an em dash
+ * and no percent is invented.
+ */
+export function glassesView(result) {
+  if (!result || result.status === 'no-address') {
+    return { state: 'idle', hero: '—', hint: '' }
+  }
+  if (result.status === 'invalid-address') {
+    return { state: 'invalid', hero: '—', hint: 'not an address' }
+  }
+  if (result.status === 'unavailable') {
+    return { state: 'unavailable', hero: '—', hint: 'no number' }
+  }
+  if (result.status === 'empty') {
+    return { state: 'empty', hero: '—', hint: 'no open trade' }
+  }
+  if (result.status === 'incomplete') {
+    return { state: 'incomplete', hero: '—', hint: 'no number', coin: result.coin || '' }
+  }
+  if (result.status === 'ok' && result.position) {
+    const percent = glancePercent(result.position.room)
+    if (!percent) {
+      return { state: 'incomplete', hero: '—', hint: 'no number', coin: result.position.coin || '' }
+    }
+    const closeAt = formatPrice(result.position.liquidationPx)
+    const room = result.position.room
+    return {
+      state: 'ok',
+      hero: percent,
+      coin: result.position.coin,
+      room,
+      bar: Math.max(0, Math.min(1, room)),
+      close: closeAt ? `$${closeAt}` : '',
+      hint: '',
+    }
+  }
+  return { state: 'idle', hero: '—', hint: '' }
+}
+
+export function glassesText(result) {
+  const view = glassesView(result)
+  if (view.state === 'ok') {
+    const lines = [view.coin, '', view.hero]
+    if (view.close) lines.push('', view.close)
+    return lines.join('\n')
+  }
+  const lines = [view.hero]
+  if (view.hint) lines.push('', view.hint)
+  return lines.join('\n')
 }
